@@ -14,6 +14,7 @@ class_name InteractionManager extends Node
 var activeParent
 var activeInteractionBranch
 var checking = true
+var last_tap_time_msec := 0
 
 func _process(delta):
 	CheckPickupLerp()
@@ -23,6 +24,14 @@ func _process(delta):
 
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var now_msec := Time.get_ticks_msec()
+		if (now_msec - last_tap_time_msec < 120): return
+		last_tap_time_msec = now_msec
+		if (!mouseRay.controller_overriding):
+			mouseRay.mouse = event.position
+		mouseRay.get_selection()
+		CheckPickupLerp()
+		CheckInteractionBranch()
 		MainInteractionEvent()
 
 func MainInteractionEvent():
