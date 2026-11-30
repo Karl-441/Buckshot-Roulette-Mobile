@@ -17,6 +17,7 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/image="res://misc/CR White splash.png"
 config/icon="res://misc/icon1.png"
 boot_splash/minimum_display_time=3000
+run/max_fps=60
 
 [autoload]
 
@@ -438,6 +439,7 @@ locale/locale_filter_mode=0
 [rendering]
 
 occlusion_culling/bvh_build_quality=1
+scaling_3d/scale=0.75
 renderer/rendering_method.mobile="forward_plus"
 renderer/rendering_method.web="forward_plus"
 textures/vram_compression/import_etc2_astc=true
