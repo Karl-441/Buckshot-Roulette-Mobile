@@ -22,8 +22,6 @@ func _process(delta):
 	pass
 
 var item_armed_branch = null
-var item_arm_msec := 0
-const ITEM_ARM_WINDOW_MS := 2500
 
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -39,11 +37,11 @@ func HandleScreenTap(pos : Vector2):
 		item_armed_branch = null
 		return
 	if (IsItemSelectionBranch(branch)):
-		var now := Time.get_ticks_msec()
-		if (item_armed_branch != branch || now - item_arm_msec > ITEM_ARM_WINDOW_MS):
+		if (item_armed_branch != branch):
 			item_armed_branch = branch
-			item_arm_msec = now
 			return
+		item_armed_branch = null
+	else:
 		item_armed_branch = null
 	MainInteractionEvent()
 
