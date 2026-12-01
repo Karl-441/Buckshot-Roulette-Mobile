@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/open briefcase.ogg-03f7af31f5f547dc5a3e46908e
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

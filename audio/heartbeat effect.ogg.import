@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/heartbeat effect.ogg-5ef5c8b0e5530e2315d05e70
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/dealer death medicine1.ogg-96a2b80fac3148d660
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

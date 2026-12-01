@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/grab4.ogg-7c2cfeae579e5a63da97d253b17f28a9.og
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

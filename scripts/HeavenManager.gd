@@ -45,6 +45,7 @@ func Button_Main(tag : String):
 	await get_tree().create_timer(3.12, false).timeout
 	match tag:
 		"retry":
+			print("changing scene to: death")
 			get_tree().change_scene_to_file("res://scenes/death.tscn")
 		"exit":
 			get_tree().quit()
@@ -69,6 +70,7 @@ func BeginLoop():
 func Fly():
 	btn_door.visible = false
 	bracket_door.visible = false
+	bracket_door.global_position = Vector3(0, 0, -100)
 	intbranch_heavendoor.interactionAllowed = false
 	cursor.SetCursor(false, false)
 	animator.play("move")

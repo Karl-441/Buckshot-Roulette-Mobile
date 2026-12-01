@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/button_start main.ogg-cd009521a91c4e3ab9b32d8
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

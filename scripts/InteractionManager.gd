@@ -14,10 +14,6 @@ class_name InteractionManager extends Node
 var activeParent
 var activeInteractionBranch
 var checking = true
-var pending_tap = false
-var tap_start_msec := 0
-var tap_branch = null
-var long_press_msec := 450
 
 func _process(delta):
 	CheckPickupLerp()
@@ -26,39 +22,15 @@ func _process(delta):
 	pass
 
 func _input(event):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			pending_tap = true
-			tap_start_msec = Time.get_ticks_msec()
-			tap_branch = activeInteractionBranch
-		elif (pending_tap):
-			pending_tap = false
-			var held_msec := Time.get_ticks_msec() - tap_start_msec
-			if (held_msec >= long_press_msec):
-				CancelSelection()
-			else:
-				ExecuteBranch(tap_branch)
-			tap_branch = null
-
-func ExecuteBranch(br):
-	if (br == null): return
-	if (!br.interactionAllowed || br.interactionInvalid): return
-	var childArray = br.get_parent().get_children()
-	for i in range(childArray.size()): if (childArray[i] is PickupIndicator): childArray[i].SnapToMax()
-	if (!br.isGrid): InteractWith(br.interactionAlias)
-	else: InteractWithGrid(br.gridIndex)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		MainInteractionEvent()
 
 func MainInteractionEvent():
-	ExecuteBranch(activeInteractionBranch)
-
-func CancelSelection():
-	mouseRay.mouse = Vector2(-1000, -1000)
-	mouseRay.get_selection()
-	activeParent = null
-	activeInteractionBranch = null
-	CheckPickupLerp()
-	CheckInteractionBranch()
-	cursor.SetCursorImage("point")
+	if (activeInteractionBranch != null && activeInteractionBranch.interactionAllowed && !activeInteractionBranch.interactionInvalid):
+		var childArray = activeInteractionBranch.get_parent().get_children()
+		for i in range(childArray.size()): if (childArray[i] is PickupIndicator): childArray[i].SnapToMax()
+		if (!activeInteractionBranch.isGrid): InteractWith(activeInteractionBranch.interactionAlias)
+		else: InteractWithGrid(activeInteractionBranch.gridIndex)
 
 func CheckIfHovering():
 	if (activeInteractionBranch != null && activeInteractionBranch.interactionAllowed):
@@ -69,16 +41,21 @@ func CheckIfHovering():
 	else:
 		cursor.SetCursorImage("point")
 
+var fs_dec = false
 func InteractWith(alias : String):
 	match(alias):
 		"shotgun":
 			shotgun.GrabShotgun()
 		"text dealer":
-			shotgun.Shoot("dealer")
-			decision.SetUI(false)
+			if (!fs_dec):
+				shotgun.Shoot("dealer")
+				decision.SetUI(false)
+				fs_dec = true
 		"text you":
-			shotgun.Shoot("self")
-			decision.SetUI(false)
+			if (!fs_dec):
+				shotgun.Shoot("self")
+				decision.SetUI(false)
+				fs_dec = true
 		"briefcase intake":
 			itemManager.GrabItem()
 		"item":

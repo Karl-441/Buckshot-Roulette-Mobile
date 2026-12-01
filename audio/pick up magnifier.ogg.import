@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/pick up magnifier.ogg-6df4b49ec7c020755d91e45
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

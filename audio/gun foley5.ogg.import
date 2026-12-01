@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/gun foley5.ogg-06e1e8c27839090afe62101e8db87c
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

@@ -135,7 +135,7 @@ func Input_Enter():
 	anim_waiver.play("put away waiver")
 	speaker_bootup.stop()
 	speaker_shutdown.play()
-	roundManager.playerData.playername = fullstring
+	roundManager.playerData.playername = " " + fullstring
 	roundManager.playerData.hasSignedWaiver = true
 	ReturnToMainBatch()
 	await get_tree().create_timer(1.72, false).timeout

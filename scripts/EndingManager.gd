@@ -36,7 +36,7 @@ var waitingForInput = false
 #			ExitGame()
 #			waitingForInput = false
 
-func _input(event):
+func _unhandled_input(event):
 	if (event.is_pressed()):
 		if (waitingForInput): 
 			ExitGame()
@@ -100,6 +100,7 @@ func ExitGame():
 	await get_tree().create_timer(4, false).timeout
 	var unlocked = FileAccess.file_exists(unlocker.savepath)
 	if (unlocked): 
+		print("changing scene to: menu")
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		return
 	else:
@@ -150,13 +151,14 @@ func FinalScore():
 	if (endless_overwriting): total_cash = endless_score
 	cash_gl = total_cash
 	
+	var dots = "................................................................"
 	var text_congratulations = tr("CONGRATULATIONS") % [playername]
-	var text_shotsFired = tr("SHOTS FIRED") + " " + str(shots_fired)
-	if (endless_overwriting): text_shotsFired = tr("ROUNDS BEAT") + " " + str(endless_roundsbeat)
-	var text_shellsEjected = tr("SHELLS EJECTED") + " " + str(shells_ejected)
-	var text_doorsKicked = tr("DOORS KICKED") + " " + str(doors_kicked)
-	var text_cigSmoked = tr("CIGS SMOKED") + " " + str(cigarettes_smoked)
-	var text_beerDrank = tr("ML DRANK") + " " + str(ml_of_beer_drank)
+	var text_shotsFired = tr("SHOTS FIRED") + " " + dots; label_array[0].get_child(2).text = str(shots_fired)
+	if (endless_overwriting): text_shotsFired = tr("ROUNDS BEAT") + " " + dots; label_array[0].get_child(2).text = str(endless_roundsbeat)
+	var text_shellsEjected = tr("SHELLS EJECTED") + " " + dots; label_array[1].get_child(2).text = str(shells_ejected)
+	var text_doorsKicked = tr("DOORS KICKED") + " " + dots; label_array[2].get_child(2).text = str(doors_kicked)
+	var text_cigSmoked = tr("CIGS SMOKED") + " " + dots; label_array[3].get_child(2).text = str(cigarettes_smoked)
+	var text_beerDrank = tr("ML DRANK") + " " + dots; label_array[4].get_child(2).text = str(ml_of_beer_drank)
 	var text_totalcash = tr("TOTAL CASH") + " " + str(total_cash) + " $"
 	
 	#if (endless_overwriting): text_shotsFired = "rounds beat ........ " + str(endless_roundsbeat)
@@ -170,7 +172,7 @@ func FinalScore():
 	label_array[4].text = text_beerDrank
 	label_array[5].text = text_totalcash
 	IncrementGlobalStats()
-	if endless_overwriting: board.UploadScore(roundManager.double_or_nothing_rounds_beat, roundManager.double_or_nothing_score, roundManager.double_or_nothing_initial_score)
+	if endless_overwriting && GlobalVariables.using_steam: board.UploadScore(roundManager.double_or_nothing_rounds_beat, roundManager.double_or_nothing_score, roundManager.double_or_nothing_initial_score)
 
 var playerdata = {}
 

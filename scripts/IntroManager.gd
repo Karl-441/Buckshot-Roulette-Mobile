@@ -90,10 +90,12 @@ func MainBathroomStart():
 	intbranch_bathroomdoor.interactionAllowed = true
 	if (allowingPills): 
 		intbranch_pillbottle.interactionAllowed = true
-		intbranch_crt.interactionAllowed = true
+		if (GlobalVariables.using_steam): intbranch_crt.interactionAllowed = true
 	if (cursor.controller_active): btn_bathroomdoor.grab_focus()
 	controller.previousFocus = btn_bathroomdoor
-	if (allowingPills): btn_pills.visible = true; btn_screen.visible = true
+	if (allowingPills): 
+		btn_pills.visible = true
+		if (GlobalVariables.using_steam): btn_screen.visible = true
 	btn_bathroomdoor.visible = true
 	anim_pillflicker.play("flicker pill")
 
@@ -121,7 +123,7 @@ func RevivalBathroomStart():
 	animator_smokerdude.play("revive player")
 	dia.ShowText_Forever(tr("YOURE LUCKY"))
 	var n = roundManager.playerData.playername
-	var firstpart = n + " " + tr("GET UP")
+	var firstpart = tr("GET UP") % [n]
 	#tr("GAME_STATUS_%d" % status_index)
 	var secondpart = "\n"+tr("THE NIGHT")
 	var full = firstpart + secondpart
@@ -139,9 +141,10 @@ func RevivalBathroomStart():
 	cursor.SetCursor(true, true)
 	if (allowingPills): 
 		intbranch_pillbottle.interactionAllowed = true
-		intbranch_crt.interactionAllowed = true
+		if (GlobalVariables.using_steam):
+			intbranch_crt.interactionAllowed = true
+			btn_screen.visible = true
 		btn_pills.visible = true
-		btn_screen.visible = true
 		anim_pillflicker.play("flicker pill")
 	if (cursor.controller_active): btn_bathroomdoor.grab_focus()
 	controller.previousFocus = btn_bathroomdoor
@@ -271,7 +274,9 @@ func RevertCRT():
 	if (cursor.controller_active): btn_bathroomdoor.grab_focus()
 	controller.previousFocus = btn_bathroomdoor
 
+@export var statue : Statue
 func Interaction_BackroomDoor():
+	statue.CheckStatus()
 	roundManager.playerData.stat_doorsKicked += 1
 	animator_camera.play("camera enter backroom")
 	intbranch_backroomdoor.interactionAllowed = false
@@ -315,6 +320,8 @@ func KickDoorLobby():
 	filter.BeginPan(filter.lowPassDefaultValue, filter.lowPassMaxValue)
 	speaker_amb_restroom.stop()
 
+@export var pipeline : PipelineManager
 func RestRoomIdle():
+	pipeline.AdjustSettings(pipeline.scene)
 	animator_camera.play("camera idle bathroom")
 	pass

@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/dealer use1.ogg-439f48d1d93bc7ed5949e0c2b8db9
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

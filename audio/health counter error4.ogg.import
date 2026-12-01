@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/health counter error4.ogg-f2c0896d5faef9fd1e0
 [params]
 
 loop=false
-loop_offset=0
-bpm=0
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4
