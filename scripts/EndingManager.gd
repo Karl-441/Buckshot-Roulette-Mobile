@@ -36,7 +36,7 @@ var waitingForInput = false
 #			ExitGame()
 #			waitingForInput = false
 
-func _unhandled_input(event):
+func _input(event):
 	if (event.is_pressed()):
 		if (waitingForInput): 
 			ExitGame()
