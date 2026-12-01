@@ -46,7 +46,7 @@ func HandleScreenTap(pos : Vector2):
 	MainInteractionEvent()
 
 func IsItemSelectionBranch(branch) -> bool:
-	return branch.interactionAlias == "item" && branch.itemName != ""
+	return (branch.interactionAlias == "item" && branch.itemName != "") || branch.interactionAlias == "shotgun"
 
 func MainInteractionEvent():
 	if (activeInteractionBranch != null && activeInteractionBranch.interactionAllowed && !activeInteractionBranch.interactionInvalid):

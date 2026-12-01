@@ -170,6 +170,8 @@ func Interaction_PillBottle():
 	btn_bathroomdoor.visible = false
 	animator_camera.play("camera check pills")
 	await get_tree().create_timer(.6, false).timeout
+	var pillLight = anim_pillflicker.get_parent()
+	if (pillLight is OmniLight3D): pillLight.light_energy = 1.6
 	speaker_pillchoice.play()
 	await get_tree().create_timer(.3, false).timeout
 	animator_pillchoice.play("show")
