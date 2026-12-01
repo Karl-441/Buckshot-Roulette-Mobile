@@ -21,9 +21,34 @@ func _process(delta):
 	if (checking): CheckIfHovering()
 	pass
 
+var item_armed_branch = null
+var item_arm_msec := 0
+const ITEM_ARM_WINDOW_MS := 2500
+
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		MainInteractionEvent()
+		HandleScreenTap(event.position)
+
+func HandleScreenTap(pos : Vector2):
+	mouseRay.mouse = pos
+	mouseRay.get_selection()
+	CheckPickupLerp()
+	CheckInteractionBranch()
+	var branch = activeInteractionBranch
+	if (branch == null || !branch.interactionAllowed || branch.interactionInvalid):
+		item_armed_branch = null
+		return
+	if (IsItemSelectionBranch(branch)):
+		var now := Time.get_ticks_msec()
+		if (item_armed_branch != branch || now - item_arm_msec > ITEM_ARM_WINDOW_MS):
+			item_armed_branch = branch
+			item_arm_msec = now
+			return
+		item_armed_branch = null
+	MainInteractionEvent()
+
+func IsItemSelectionBranch(branch) -> bool:
+	return branch.interactionAlias == "item" && branch.itemName != ""
 
 func MainInteractionEvent():
 	if (activeInteractionBranch != null && activeInteractionBranch.interactionAllowed && !activeInteractionBranch.interactionInvalid):
