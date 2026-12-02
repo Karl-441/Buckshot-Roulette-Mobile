@@ -45,7 +45,8 @@ var lobby_id_found_in_command_line = 0 #lobby ID for when a player joins through
 var running_short_intro_in_lobby_scene : bool = false #if the user is entering the lobby scene from mp main, or has a command line lobby ID, skip the bootup animation
 var command_line_checked = false #whether or not the command line has been checked on running the game
 var version_to_check : String = "" #full version string that includes major, minor, patch, hotfix
-var steam_id_version_checked_array : Array[int] #array of steam IDs that have the version checked. this must match the steam lobby member array IDs
+var steam_id_version_checked_array : Array[int] = []
+var steam_id_version_checked_ayeahrray : Array[int] = []
 var returning_to_main_menu_on_popup_close : bool #whether or not closing the popup window will return the user to the main menu
 var active_match_customization_dictionary : Dictionary #match customization dictionary that will be used in the game. gets cleared on game end etc
 var stashed_match_customization_dictionary : Dictionary #match customization dictionary that will be stored in the current game session

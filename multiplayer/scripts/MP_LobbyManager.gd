@@ -47,6 +47,8 @@ func _ready():
 	CheckCommandLine()
 	ShowPopupWindowOnEnter()
 	if get_lobby_members_on_ready: get_lobby_members()
+	if is_lobby and not Steam.has_player_name():
+		ShowNamePrompt()
 
 var viewing_popup = false
 func ShowPopupWindowOnEnter():
@@ -122,19 +124,56 @@ func KickPlayerInLobby(steam_id : int):
 
 func ShowInviteDialogue():
 	if Steam.LOBBY_ID == 0: return
-	Steam.activateGameOverlayInviteDialog(Steam.LOBBY_ID)
+	DisplayServer.clipboard_set(Steam.get_lobby_address())
+	Console_Copypaste("地址已复制：" + Steam.get_lobby_address())
 
 func JoinLobbyWithPastedID():
-	var current_clipboard = DisplayServer.clipboard_get()
-	if current_clipboard.length() != 18:
+	var current_clipboard = DisplayServer.clipboard_get().strip_edges()
+	if current_clipboard == "" or not current_clipboard.contains(":"):
 		Console_Copypaste(tr("MP_UI LOBBY ID ERROR INVALID CLIPBOARD"))
 		return
 	leave_lobby()
-	join_lobby(int(current_clipboard))
+	Steam.connect_to_address(current_clipboard)
 
 func CopyLobbyID():
-	DisplayServer.clipboard_set(str(Steam.LOBBY_ID))
+	DisplayServer.clipboard_set(Steam.get_lobby_address())
 	Console_Copypaste(tr("MP_UI LOBBY ID MESSAGE COPIED"))
+
+func ShowNamePrompt():
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-180, -70)
+	panel.size = Vector2(360, 160)
+	layer.add_child(panel)
+	var title := Label.new()
+	title.text = "请输入你的名字"
+	title.position = Vector2(20, 16)
+	title.size = Vector2(320, 30)
+	panel.add_child(title)
+	var edit := LineEdit.new()
+	edit.placeholder_text = "Player"
+	edit.position = Vector2(20, 56)
+	edit.size = Vector2(320, 40)
+	panel.add_child(edit)
+	var confirm := Button.new()
+	confirm.text = "确定"
+	confirm.position = Vector2(120, 108)
+	confirm.size = Vector2(120, 36)
+	panel.add_child(confirm)
+	var submit := func():
+		var player_name := edit.text.strip_edges()
+		if player_name == "":
+			player_name = "Player"
+		Steam.set_player_name(player_name)
+		layer.queue_free()
+		if lobby_ui != null:
+			lobby_ui.UpdatePlayerList()
+	confirm.pressed.connect(submit)
+	edit.text_submitted.connect(func(_t): submit.call())
+	edit.grab_focus()
 
 func Console_Copypaste(message : String):
 	print("printing message to player visible console: ", message)
