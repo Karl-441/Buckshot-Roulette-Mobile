@@ -195,15 +195,47 @@ func joinLobby(lobby_id: int) -> void:
 	if _lan_rooms.has(lobby_id):
 		connect_to_address(str(_lan_rooms[lobby_id]["address"]))
 	else:
+		print("net: lobby code ", lobby_id, " not found locally; cross-network joining needs an ip:port address copied from the host")
 		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
 
 var _pending_address := ""
+var _candidates: Array = []
+var _candidate_index := 0
+
+func get_lobby_addresses() -> Array:
+	var result: Array = []
+	for ip in IP.get_local_addresses():
+		if ip.count(".") != 3:
+			continue
+		if ip.begins_with("127.") or ip.begins_with("169.254.") or ip.begins_with("0."):
+			continue
+		var entry := "%s:%d" % [ip, DEFAULT_PORT]
+		if not result.has(entry):
+			result.append(entry)
+	if result.is_empty():
+		result.append("127.0.0.1:%d" % DEFAULT_PORT)
+	return result
 
 func connect_to_address(address: String) -> void:
-	address = address.strip_edges()
-	if address == "":
+	var list: Array = []
+	for piece in address.replace(",", "\n").split("\n"):
+		var candidate := piece.strip_edges()
+		if candidate != "" and not list.has(candidate):
+			list.append(candidate)
+	if list.is_empty():
 		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
 		return
+	_candidates = list
+	_candidate_index = 0
+	_connect_next_candidate()
+
+func _connect_next_candidate() -> void:
+	if _candidate_index >= _candidates.size():
+		_candidates = []
+		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
+		return
+	var address: String = _candidates[_candidate_index]
+	_candidate_index += 1
 	leaveLobby()
 	var host := address
 	var port := DEFAULT_PORT
@@ -214,14 +246,26 @@ func connect_to_address(address: String) -> void:
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_client(host, port)
 	if err != OK:
-		print("net: failed to create client: ", err)
+		print("net: failed to create client: ", err, " -> ", address)
 		_peer = null
-		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
+		_connect_next_candidate()
 		return
 	_is_host = false
 	_client_state = "connecting"
 	_connect_started_at = Time.get_ticks_msec()
 	print("net: connecting to ", host, ":", port)
+
+func _fail_candidate(reason: String) -> void:
+	print("net: candidate failed: ", reason, " (", _candidate_index, "/", _candidates.size(), ")")
+	if _peer != null:
+		_peer.close()
+		_peer = null
+	_client_state = "idle"
+	if _candidate_index < _candidates.size():
+		_connect_next_candidate()
+	else:
+		_candidates = []
+		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
 
 func leaveLobby(_lobby_id: int = 0) -> void:
 	_stop_broadcast()
@@ -312,18 +356,14 @@ func _process(delta: float) -> void:
 			_broadcast_presence()
 	if not _is_host and _client_state == "connecting":
 		if (Time.get_ticks_msec() - _connect_started_at) / 1000.0 > CONNECT_TIMEOUT_SEC:
-			print("net: connect timeout")
-			_peer.close()
-			_peer = null
-			_client_state = "idle"
-			emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_DOESNT_EXIST)
+			_fail_candidate("timeout")
 		elif _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 			_client_state = "handshake"
 			_send_signal(1, {"t": "hello", "name": get_player_name()})
+		elif _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+			_fail_candidate("refused")
 	if not _is_host and _client_state == "handshake" and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
-		_peer = null
-		_client_state = "idle"
-		emit_signal("lobby_joined", 0, 0, false, CHAT_ROOM_ENTER_RESPONSE_ERROR)
+		_fail_candidate("handshake lost")
 
 func _drain_packets() -> void:
 	var guard := 0

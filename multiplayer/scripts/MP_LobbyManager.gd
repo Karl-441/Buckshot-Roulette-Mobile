@@ -136,8 +136,9 @@ func JoinLobbyWithPastedID():
 	Steam.connect_to_address(current_clipboard)
 
 func CopyLobbyID():
-	DisplayServer.clipboard_set(Steam.get_lobby_address())
-	Console_Copypaste(tr("MP_UI LOBBY ID MESSAGE COPIED"))
+	var addresses = Steam.get_lobby_addresses()
+	DisplayServer.clipboard_set("\n".join(addresses))
+	Console_Copypaste(tr("MP_UI LOBBY ID MESSAGE COPIED") + " " + ", ".join(addresses))
 
 func ShowNamePrompt():
 	var layer := CanvasLayer.new()
