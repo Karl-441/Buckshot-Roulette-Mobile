@@ -91,6 +91,7 @@ var _lan_rooms : Dictionary = {}
 var _lan_listener : PacketPeerUDP
 
 func _ready() -> void:
+	ONLINE = true
 	_load_profile()
 
 func _ensure_lan_listener() -> void:
